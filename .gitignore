@@ -1,0 +1,19 @@
+# Compiled executables
+*.exe
+
+# Object files
+*.o
+*.obj
+
+# Build output
+build/
+bin/
+Debug/
+Release/
+
+# Temporary files
+*.log
+*.tmp
+
+# Editor files
+.vscode/
