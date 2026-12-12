@@ -1,8 +1,34 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include <string.h>
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
+#include <windows.h>
+
+#define GLCall(func) \
+    do{\
+        GLClearError();\
+        func;\
+        GLLogCall(#func, __FILE__, __LINE__);\
+    }while(0)
+
+static void GLClearError(){
+    while(glGetError());
+}
+
+static bool GLLogCall(const char* func, const char* file, int line){
+    GLenum error = glGetError();
+    while(error){
+        printf("[OpenGL Error] (%d)\n",error);
+        printf("File: %s\n",file);
+        printf("Line: %d\n",line);
+        printf("Function: %s\n",func);
+        error = glGetError();
+        return false;
+    }
+    return true;
+}
 
 typedef struct ShaderProgramSource{
     char* VertexSource;
@@ -113,7 +139,7 @@ int main(void)
     }
 
     GLFWwindow *window = glfwCreateWindow(
-        800, 600, "TRIANGLE", NULL, NULL
+        1200, 800, "RASHI", NULL, NULL
     );
 
     if (!window){
@@ -144,21 +170,28 @@ int main(void)
 
     // this is our vertex buffer
     float pos[] = {
-        -0.5f, -0.5f,    
-         0.5f, -0.5f,
-         0.5f,  0.5f,
-        -0.5f,  0.5f,
+        -0.4f, -0.9f,    
+         0.4f, -0.9f,
+         0.7f,  0.3f,
+        -0.7f,  0.2f,
+        0.0f, 1.0f
     };
 
     unsigned int indices[] = {
         0, 1, 2,
-        2, 3, 0
+        2, 3, 0,
+        3, 2, 4
     };
 
     unsigned int buffer; // buffer   
     glGenBuffers(1,&buffer);  // to generate buffer of memory , 'typedef void (GLAPIENTRY * PFNGLGENBUFFERSPROC) (GLsizei n, GLuint* buffers);' , GLsizei is no. of buffer to be generated , GLuint is a pointer to the memory we want to write , it also returns id of the buffer that is generated
     glBindBuffer(GL_ARRAY_BUFFER,buffer); // to select a buffer , it called binding in opengl
-    glBufferData(GL_ARRAY_BUFFER,sizeof(pos)*sizeof(float),pos,GL_STATIC_DRAW); // to specfiy how large it is 
+    glBufferData(GL_ARRAY_BUFFER,sizeof(pos),pos,GL_STATIC_DRAW); // to specfiy how large it is 
+
+
+    unsigned int vao;
+    glGenVertexArrays(1, &vao);
+    glBindVertexArray(vao);
 
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,sizeof(float)*2,0); // 0 = index of the target vertex , 2 = no. of values each vertex pos contaisn , type of value , For glVertexAttribPointer, specifies whether fixed-point data values should be normalized (GL_TRUE) or converted directly as fixed-point values (GL_FALSE) when they are accessed. , offset between attris
@@ -166,7 +199,7 @@ int main(void)
     unsigned int ibo; // buffer   
     glGenBuffers(1,&ibo);  // to generate buffer of memory , 'typedef void (GLAPIENTRY * PFNGLGENBUFFERSPROC) (GLsizei n, GLuint* buffers);' , GLsizei is no. of buffer to be generated , GLuint is a pointer to the memory we want to write , it also returns id of the buffer that is generated
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,ibo); // to select a buffer , it called binding in opengl
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(indices)*sizeof(unsigned int),indices,GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER,sizeof(indices),indices,GL_STATIC_DRAW);
 
     ShaderProgramSource source = ShaderSeprater("src/res/shaders/basic.shader");
     unsigned int shader = CreateShader(source.VertexSource, source.FragmentSource);
@@ -176,9 +209,9 @@ int main(void)
         glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
-
-        glDrawElements(GL_TRIANGLES,6,GL_UNSIGNED_INT,0); // we dont need to specfy the location of buffer , it use the one which is currectly bind 
-
+        GLClearError();
+        GLCall(glDrawElements(GL_TRIANGLES,9,GL_INT,0)); // we dont need to specfy the location of buffer , it use the one which is currectly bind 
+    
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
